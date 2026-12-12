@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=My Product
+Comment=A projman application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/projman %u
+Terminal=false
+Type=Application
+Icon=projman
+Categories=Utility;
+StartupWMClass=projman
+
+ 
