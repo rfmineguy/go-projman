@@ -13,6 +13,7 @@ import (
 )
 
 var assets embed.FS
+var version = "0.1.0"
 
 func init() {
 	application.RegisterEvent[string]("time")
@@ -33,9 +34,12 @@ func main() {
 		},
 	})
 
-	gh, _ := github.New(github.Config{Repository: "rfmineguy/projman"})
+	gh, _ := github.New(github.Config{
+		Repository:    "rfmineguy/projman",
+		ChecksumAsset: "SHA256SUMS",
+	})
 	if err := app.Updater.Init(updater.Config{
-		CurrentVersion: "1.0.0",
+		CurrentVersion: version,
 		Providers:      []updater.Provider{gh},
 	}); err != nil {
 		log.Fatal(err)
