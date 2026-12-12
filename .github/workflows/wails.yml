@@ -29,12 +29,6 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
-
-      - name: Install Task
-        uses: arduino/setup-task@v2
-
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
@@ -44,6 +38,12 @@ jobs:
             pkg-config \
             libgtk-4-dev \
             libwebkitgtk-6.0-dev
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+
+      - name: Install Task
+        uses: arduino/setup-task@v2
 
       - name: Build
         run: wails3 build
