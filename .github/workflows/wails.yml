@@ -51,6 +51,13 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install nsis -y
 
+      - name: Add NSIS to PATH
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH += ";C:\Program Files (x86)\NSIS"
+          echo "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
+
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
 
