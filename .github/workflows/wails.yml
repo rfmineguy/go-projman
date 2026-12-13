@@ -18,11 +18,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            goos: linux
+            goos: linux-amd64
           - os: macos-latest
-            goos: darwin
+            goos: darwin-arm64
           - os: windows-latest
-            goos: windows
+            goos: windows-amd64
 
     runs-on: ${{ matrix.os }}
 
@@ -73,51 +73,14 @@ jobs:
       - name: Packaging
         run: wails3 package
 
+      - name: Archive macOS app bundle
+        if: runner.os == 'macOS'
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            bin/projman.app \
+            bin/projman.app.zip
+
       - uses: actions/upload-artifact@v4
         with:
-          name: app-${{ matrix.goos }}
+          name: app-${{ matrix.goos }}-${{ github.sha }}
           path: bin/
-
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download platform artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-
-      - name: Prepare release assets
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mkdir -p release
-
-          # macOS: preserve the entire .app bundle
-          cd artifacts/app-darwin
-          zip -r ../../release/projman-darwin-arm64.zip projman.app
-          cd ../..
-
-          # Linux: standalone executable
-          cd artifacts/app-linux
-          tar -czf ../../release/projman-linux-amd64.tar.gz projman
-          cd ../..
-
-          # Windows: standalone executable
-          cp artifacts/app-windows/projman.exe \
-             release/projman-windows-amd64.exe
-
-          # Generate checksums
-          cd release
-          sha256sum projman-* > SHA256SUMS
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          files: release/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
