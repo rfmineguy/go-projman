@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
+import path from 'node:path'
 import vue from "@vitejs/plugin-vue";
 import wails from "@wailsio/runtime/plugins/vite";
+import tailwindcss from '@tailwindcss/vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -9,5 +11,10 @@ export default defineConfig({
     port: Number(process.env.WAILS_VITE_PORT) || 9245,
     strictPort: true,
   },
-  plugins: [vue(), wails("./bindings")],
+  plugins: [vue(), tailwindcss(), wails("./bindings")],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, "./src")
+    }
+  }
 });
