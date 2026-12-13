@@ -40,7 +40,7 @@ func main() {
 	})
 
 	gh, _ := github.New(github.Config{
-		Repository:    "rfmineguy/projman",
+		Repository:    "rfmineguy/go-projman",
 		ChecksumAsset: "SHA256SUMS",
 	})
 	if err := app.Updater.Init(updater.Config{
