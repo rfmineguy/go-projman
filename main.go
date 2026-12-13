@@ -17,7 +17,7 @@ import (
 //
 //go:embed all:frontend/dist
 var assets embed.FS
-var version = "0.1.9"
+var version = "0.1.10"
 
 func init() {
 	application.RegisterEvent[string]("time")
