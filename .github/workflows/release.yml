@@ -16,7 +16,7 @@ on:
         default: true
 
 permissions:
-  actions: read
+  actions: write
   contents: write
 
 jobs:
