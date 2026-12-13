@@ -4,7 +4,9 @@ import {Events, WML} from "@wailsio/runtime";
 import {GreetService} from "../../bindings/changeme";
 
 // Show the actual Wails version this project was generated against.
-const wailsVersion = "v3.0.0";
+const props = defineProps<{
+  version: string
+}>();
 
 const name = ref('');
 const time = ref('Listening for Time event...');
@@ -95,7 +97,7 @@ onMounted(() => {
 
   <hr class="footer-divider"/>
   <footer class="footer">
-    <span class="footer-version">{{ wailsVersion }}</span>
+    <span class="footer-version">{{ props.version }}</span>
     <span class="footer-time">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span id="time">{{ time }}</span>

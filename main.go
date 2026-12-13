@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"fmt"
 
 	"log"
 	"time"
@@ -13,7 +14,7 @@ import (
 )
 
 var assets embed.FS
-var version = "0.1.0"
+var version = "0.1.7"
 
 func init() {
 	application.RegisterEvent[string]("time")
@@ -25,6 +26,7 @@ func main() {
 		Description: "Project management for your local system",
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
+			application.NewService(NewAppService(version)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -50,7 +52,7 @@ func main() {
 	}
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "Window 1",
+		Title: fmt.Sprintf("Projman (%s)", version),
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
 		Width:  1000,
 		Height: 618,
