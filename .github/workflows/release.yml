@@ -1,0 +1,144 @@
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing Git tag to release (e.g. v0.1.0-dev.1)'
+        required: true
+        type: string
+
+      prerelease:
+        description: 'Mark this release as a prerelease'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    name: Prepare release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify tag and find build
+        id: build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Require an existing Git tag.
+          gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" \
+            > /dev/null
+
+          # Resolve the tag to its commit SHA.
+          TAG_SHA=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/commits/${TAG}" \
+            --jq '.sha')
+
+          echo "Tag: $TAG"
+          echo "Commit: $TAG_SHA"
+
+          # Find the successful build associated with this exact tag.
+          RUNS=$(gh run list \
+            --workflow build.yml \
+            --branch "$TAG" \
+            --event push \
+            --status success \
+            --limit 50 \
+            --json databaseId,headBranch,headSha)
+
+          RUN_ID=$(echo "$RUNS" | jq -r \
+            --arg tag "$TAG" \
+            --arg sha "$TAG_SHA" \
+            '[.[] | select(
+              .headBranch == $tag and .headSha == $sha
+            )] | first | .databaseId // empty')
+
+          if [ -z "$RUN_ID" ]; then
+            echo "::error::No successful build found for tag $TAG"
+            exit 1
+          fi
+
+          echo "Found build run: $RUN_ID"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-darwin
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.build.outputs.run_id }}
+          path: artifacts/app-darwin
+
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-linux
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.build.outputs.run_id }}
+          path: artifacts/app-linux
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-windows
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.build.outputs.run_id }}
+          path: artifacts/app-windows
+
+      - name: Package updater artifacts
+        env:
+          TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p release
+
+          # macOS universal application bundle.
+          cp artifacts/app-darwin/projman.app.zip \
+             release/projman-darwin-arm64.zip
+
+          cp artifacts/app-darwin/projman.app.zip \
+             release/projman-darwin-amd64.zip
+
+          # Linux standalone executable.
+          chmod +x artifacts/app-linux/projman
+
+          tar -czf release/projman-linux-amd64.tar.gz \
+            -C artifacts/app-linux projman
+
+          # Windows standalone executable.
+          cp artifacts/app-windows/projman.exe \
+             release/projman-windows-amd64.exe
+
+          # Generate SHA256 checksums.
+          cd release
+          sha256sum projman-* > SHA256SUMS
+
+          echo "Prepared release assets:"
+          ls -lh
+
+      - name: Create draft GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
+          draft: true
+          prerelease: ${{ inputs.prerelease }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
