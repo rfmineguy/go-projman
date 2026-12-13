@@ -118,6 +118,17 @@ jobs:
           run-id: ${{ steps.build.outputs.run_id }}
           path: artifacts/app-windows
 
+      - name: Inspect downloaded artifacts
+        run: |
+          echo "macOS:"
+          find artifacts/app-darwin -maxdepth 3 -print
+
+          echo "Linux:"
+          find artifacts/app-linux -maxdepth 3 -print
+
+          echo "Windows:"
+          find artifacts/app-windows -maxdepth 3 -print
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
