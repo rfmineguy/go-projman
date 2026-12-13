@@ -57,3 +57,20 @@ Take a moment to familiarize yourself with your project structure:
 4. When ready, build your application with `wails3 build`.
 
 Happy coding with Wails3! If you encounter any issues or have questions, don't hesitate to consult the documentation or reach out to the Wails community.
+
+
+# Updates
+## Release Files Should Look Like This
+```
+v0.1.0-dev.1
+│
+├── projman-darwin-arm64.zip
+├── projman-darwin-amd64.zip
+├── projman-windows-amd64.exe
+├── projman-linux-amd64.tar.gz
+│
+├── projman-macos.dmg
+├── projman-windows-installer.exe
+│
+└── SHA256SUMS
+```
