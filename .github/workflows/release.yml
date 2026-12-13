@@ -63,7 +63,9 @@ jobs:
           if [ -z "$RUN_ID" ]; then
             echo "No successful build found. Triggering one for tag $TAG..."
 
-            gh workflow run wails.yml --ref "$TAG"
+            gh workflow run wails.yml \
+              --repo "$GITHUB_REPOSITORY" \
+              --ref "$TAG" \
 
             # Wait for the newly triggered build and capture its run ID.
             sleep 10
