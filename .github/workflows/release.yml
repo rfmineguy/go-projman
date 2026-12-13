@@ -151,6 +151,12 @@ jobs:
           echo "Prepared release assets:"
           ls -lh
 
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
       - name: Create draft GitHub Release
         uses: softprops/action-gh-release@v2
         with:
