@@ -45,6 +45,7 @@ jobs:
 
           echo "Tag: $TAG"
           echo "Commit: $TAG_SHA"
+          echo "tag_sha=$TAG_SHA" >> "$GITHUB_OUTPUT"
 
           # Find the successful build associated with this exact tag.
           RUNS=$(gh run list \
@@ -70,7 +71,7 @@ jobs:
       - name: Download macOS artifact
         uses: actions/download-artifact@v4
         with:
-          name: app-darwin
+          name: app-darwin-arm64-${{ steps.build.outputs.tag_sha }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: ${{ steps.build.outputs.run_id }}
@@ -79,7 +80,7 @@ jobs:
       - name: Download Linux artifact
         uses: actions/download-artifact@v4
         with:
-          name: app-linux
+          name: app-linux-amd64-${{ steps.build.outputs.tag_sha }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: ${{ steps.build.outputs.run_id }}
@@ -88,7 +89,7 @@ jobs:
       - name: Download Windows artifact
         uses: actions/download-artifact@v4
         with:
-          name: app-windows
+          name: app-windows-amd64-${{ steps.build.outputs.tag_sha }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: ${{ steps.build.outputs.run_id }}
