@@ -48,6 +48,7 @@ jobs:
 
           # Find the successful build associated with this exact tag.
           RUNS=$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
             --workflow build.yml \
             --branch "$TAG" \
             --event push \
