@@ -13,6 +13,9 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/updater/providers/github"
 )
 
+// === this comment is functional, it tells go to embed the frontend
+//
+//go:embed all:frontend/dist
 var assets embed.FS
 var version = "0.1.7"
 
