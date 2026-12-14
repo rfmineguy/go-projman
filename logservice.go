@@ -35,6 +35,9 @@ func NewLogService(version string) (*LogService, error) {
 	}, nil
 }
 
+func (log *LogService) ServiceShutdown() {
+}
+
 func (log *LogService) Info(msg string, args ...any) {
 	log.logger.Info(msg, args)
 }

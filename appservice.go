@@ -23,6 +23,10 @@ func NewAppService(version string) *AppService {
 	return &AppService{version: version}
 }
 
+func (a *AppService) Shutdown() {
+
+}
+
 func (a *AppService) Version() string {
 	return a.version
 }

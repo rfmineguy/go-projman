@@ -21,6 +21,10 @@ func NewDatabaseService(version string) *DatabaseService {
 	}
 }
 
+func (u *DatabaseService) ServiceShutdown() error {
+	return u.sql_db.Close()
+}
+
 func (db *DatabaseService) InitDB() error {
 	var err error
 	var db_ *sql.DB
