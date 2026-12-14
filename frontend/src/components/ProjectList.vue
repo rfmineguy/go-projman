@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { Folder, FolderOpen, GalleryVerticalEnd, Loader2, Logs } from '@lucide/vue'
 import { AppService, DatabaseService, LogService } from '../../bindings/changeme'
 import type { Directory } from '../../bindings/changeme/models'
@@ -28,6 +28,7 @@ const directories = ref<Directory[]>([])
 const loading = ref(false)
 const selectedPath = ref('')
 const error = ref('')
+const projectPaths = ref(new Set<string>())
 
 async function chooseDirectory() {
   error.value = ''
@@ -67,6 +68,28 @@ async function selectDirectory(dir: Directory) {
     return
   }
 }
+
+async function loadProjectPaths() {
+    const paths = new Set<string>()
+
+    for (const dir of directories.value) {
+        try {
+            const project = await DatabaseService.GetProject_ByPath(dir.path)
+
+            if (project) {
+                paths.add(dir.path)
+            }
+        } catch (err) {
+            console.error(`Failed to check project ${dir.path}:`, err)
+        }
+    }
+
+    projectPaths.value = paths
+}
+
+watch(directories, () => {
+    loadProjectPaths()
+}, { immediate: true })
 </script>
 
 <template>
@@ -112,6 +135,8 @@ async function selectDirectory(dir: Directory) {
                   :tooltip="dir.name"
                   @click="selectDirectory(dir)"
                 >
+                  <span v-if="projectPaths.has(dir.path)" style="background-color: green; border-radius: 50%; width: 5px; height: 5px;"></span>
+                  <span v-else style="background-color: red; border-radius: 50%; width: 5px; height: 5px;"></span>
                   <FolderOpen />
                   <span>{{ dir.name }}</span>
                 </SidebarMenuButton>
