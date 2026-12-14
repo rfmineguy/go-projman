@@ -4,6 +4,8 @@ import (
 	"context"
 	"embed"
 	"fmt"
+	"os"
+	"runtime/trace"
 
 	"log"
 	"time"
@@ -17,19 +19,43 @@ import (
 //
 //go:embed all:frontend/dist
 var assets embed.FS
-var version = "0.1.10"
+var version = "0.2.0"
 
 func init() {
 	application.RegisterEvent[string]("time")
 }
 
 func main() {
+	// Create the file to store our trace data within
+	traceFile, err := os.Create("trace.out")
+	if err != nil {
+		log.Fatalf("trace.out could not be created: %v", err)
+	}
+
+	// Start the trace
+	if err := trace.Start(traceFile); err != nil {
+		_ = traceFile.Close()
+		log.Fatalf("trace.start could not start: %v", err)
+	}
+
+	// Trace cleanup on exit. Alternatively,
+	defer func() {
+		trace.Stop()
+		_ = traceFile.Close()
+	}()
+
+	logService, err := NewLogService(version)
+	if err != nil {
+		log.Fatal(err)
+	}
 	app := application.New(application.Options{
 		Name:        "projman",
 		Description: "Project management for your local system",
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
 			application.NewService(NewAppService(version)),
+			application.NewService(NewDatabaseService(version)),
+			application.NewService(logService),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -76,7 +102,7 @@ func main() {
 		}
 	}()
 
-	err := app.Run()
+	err = app.Run()
 
 	if err != nil {
 		log.Fatal(err)

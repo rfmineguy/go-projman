@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import ProjectList from './components/ProjectList.vue'
 import ProjectInformation from './components/ProjectInformation.vue'
-import { AppService } from '../bindings/changeme'
+import { AppService, DatabaseService, LogService } from '../bindings/changeme'
 
 
 const version = ref("");
@@ -16,6 +16,8 @@ function handleSelectDirectory(path: string) {
 onMounted(async () => {
   version.value = await AppService.Version();
   document.documentElement.classList.add('dark')    
+
+  DatabaseService.InitDB();
 });
 
 </script>

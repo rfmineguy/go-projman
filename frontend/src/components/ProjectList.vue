@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Folder, FolderOpen, GalleryVerticalEnd, Loader2 } from '@lucide/vue'
-import { AppService } from '../../bindings/changeme'
+import { Folder, FolderOpen, GalleryVerticalEnd, Loader2, Logs } from '@lucide/vue'
+import { AppService, DatabaseService, LogService } from '../../bindings/changeme'
 import type { Directory } from '../../bindings/changeme/models'
 import {
   Sidebar,
@@ -54,9 +54,18 @@ async function loadDirectories(dir: string) {
   }
 }
 
-function selectDirectory(dir: Directory) {
+async function selectDirectory(dir: Directory) {
   selectedPath.value = dir.path
   props.onSelectDirectory(dir.path)
+
+  LogService.Info("[GetProjects] Getting projects from db")
+  try {
+    const projects = await DatabaseService.GetProject_ByPath(dir.path)
+    LogService.Info("GetProjects", "Got project", projects)
+  } catch (err) {
+    LogService.Error("GetProjects", err)
+    return
+  }
 }
 </script>
 
