@@ -1,5 +1,6 @@
 package main
 
 type Project struct {
-	dir Directory
+	Dir  Directory
+	Tags string
 }

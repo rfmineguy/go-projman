@@ -40,7 +40,8 @@ func (db *DatabaseService) InitDB() error {
 		`CREATE TABLE IF NOT EXISTS projects (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			directory TEXT NOT NULL,
-			name TEXT
+			name TEXT,
+			tags TEXT
 		)`,
 	)
 	if err != nil {
@@ -52,7 +53,7 @@ func (db *DatabaseService) InitDB() error {
 func (db *DatabaseService) GetProject_ByPath(path string) ([]Project, error) {
 	rows, err := db.sql_db.QueryContext(
 		context.Background(),
-		`SELECT * FROM projects WHERE directory=?;`,
+		`SELECT directory, name, tags FROM projects WHERE directory=?;`,
 		path,
 	)
 	if err != nil {
@@ -63,7 +64,7 @@ func (db *DatabaseService) GetProject_ByPath(path string) ([]Project, error) {
 	var projects []Project
 	for rows.Next() {
 		var p Project
-		if err := rows.Scan(&p.dir.Path, &p.dir.Name); err != nil {
+		if err := rows.Scan(&p.Dir.Path, &p.Dir.Name, &p.Tags); err != nil {
 			return nil, err
 		}
 		projects = append(projects, p)
