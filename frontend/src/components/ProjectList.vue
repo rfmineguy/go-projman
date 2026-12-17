@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { Folder, FolderOpen, GalleryVerticalEnd, Loader2, Logs } from '@lucide/vue'
 import { AppService, DatabaseService, LogService } from '../../bindings/github.com/rfmineguy/go-projman/backend'
 import type { Directory } from '../../bindings/github.com/rfmineguy/go-projman/backend'
@@ -16,27 +16,29 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar'
+import Button from './ui/button/Button.vue'
+import { useProjectStore } from '@/stores/ProjectStore'
+import { useAppStore } from '@/stores/AppStore'
 
 const props = withDefaults(defineProps<{
-  onSelectDirectory?: (path: string) => void
+  onSelectDirectory?: (path: string) => void,
 }>(), {
   onSelectDirectory: () => {},
 })
 
-const rootPath = ref('')
 const directories = ref<Directory[]>([])
 const loading = ref(false)
-const selectedPath = ref('')
 const error = ref('')
 const projectPaths = ref(new Set<string>())
+const projectStore = useProjectStore()
+const appStore = useAppStore()
 
 async function chooseDirectory() {
   error.value = ''
   try {
     const picked = await AppService.ChooseDirectory() ?? []
     if (!picked) return
-    rootPath.value = picked
-    selectedPath.value = ''
+    appStore.selectPath(picked)
     await loadDirectories(picked)
   } catch (e) {
     error.value = String(e)
@@ -55,41 +57,9 @@ async function loadDirectories(dir: string) {
   }
 }
 
-async function selectDirectory(dir: Directory) {
-  selectedPath.value = dir.path
-  props.onSelectDirectory(dir.path)
-
-  LogService.Info("[GetProjects] Getting projects from db")
-  try {
-    const projects = await DatabaseService.GetProject_ByPath(dir.path)
-    LogService.Info("GetProjects", "Got project", projects)
-  } catch (err) {
-    LogService.Error("GetProjects", err)
-    return
-  }
-}
-
-async function loadProjectPaths() {
-    const paths = new Set<string>()
-
-    for (const dir of directories.value) {
-        try {
-            const project = await DatabaseService.GetProject_ByPath(dir.path)
-
-            if (project) {
-                paths.add(dir.path)
-            }
-        } catch (err) {
-            console.error(`Failed to check project ${dir.path}:`, err)
-        }
-    }
-
-    projectPaths.value = paths
-}
-
-watch(directories, () => {
-    loadProjectPaths()
-}, { immediate: true })
+onMounted(async () => {
+  await projectStore.loadProjects()
+})
 </script>
 
 <template>
@@ -104,7 +74,7 @@ watch(directories, () => {
               </div>
               <div class="grid flex-1 text-left text-sm leading-tight">
                 <span class="truncate font-semibold">Select directory</span>
-                <span class="truncate text-xs">{{ rootPath || 'No directory chosen' }}</span>
+                <span class="truncate text-xs">{{ appStore.selectedPath || 'No directory chosen' }}</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -131,11 +101,11 @@ watch(directories, () => {
 
               <SidebarMenuItem v-for="dir in directories" :key="dir.path">
                 <SidebarMenuButton
-                  :is-active="dir.path === selectedPath"
+                  :is-active="dir.path === appStore.selectedPath"
                   :tooltip="dir.name"
-                  @click="selectDirectory(dir)"
+                  @click="appStore.selectPath(dir.path)"
                 >
-                  <span v-if="projectPaths.has(dir.path)" style="background-color: green; border-radius: 50%; width: 5px; height: 5px;"></span>
+                  <span v-if="projectStore.hasProjectByPath(dir.path)" style="background-color: green; border-radius: 50%; width: 5px; height: 5px;"></span>
                   <span v-else style="background-color: red; border-radius: 50%; width: 5px; height: 5px;"></span>
                   <FolderOpen />
                   <span>{{ dir.name }}</span>
