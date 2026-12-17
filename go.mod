@@ -1,4 +1,4 @@
-module changeme
+module github.com/rfmineguy/go-projman
 
 go 1.26.0
 

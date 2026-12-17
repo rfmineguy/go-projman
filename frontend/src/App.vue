@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import ProjectList from './components/ProjectList.vue'
 import ProjectInformation from './components/ProjectInformation.vue'
-import { AppService, DatabaseService, LogService } from '../bindings/changeme'
+import { AppService, DatabaseService, LogService } from '../bindings/github.com/rfmineguy/go-projman/backend'
 
 
 const version = ref("");

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Folder, FolderOpen, GalleryVerticalEnd, Loader2, Logs } from '@lucide/vue'
-import { AppService, DatabaseService, LogService } from '../../bindings/changeme'
-import type { Directory } from '../../bindings/changeme/models'
+import { AppService, DatabaseService, LogService } from '../../bindings/github.com/rfmineguy/go-projman/backend'
+import type { Directory } from '../../bindings/github.com/rfmineguy/go-projman/backend'
 import {
   Sidebar,
   SidebarContent,
