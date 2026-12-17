@@ -68,6 +68,9 @@ jobs:
           version: '3.x'
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Go Backend Tests
+        run: go test -count=1 -v ./backend
+
       - name: Build
         run: wails3 build
 
