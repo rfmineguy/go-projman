@@ -4,8 +4,6 @@ import (
 	"context"
 	"embed"
 	"fmt"
-	"os"
-	"runtime/trace"
 
 	"log"
 	"time"
@@ -27,24 +25,6 @@ func init() {
 }
 
 func main() {
-	// Create the file to store our trace data within
-	traceFile, err := os.Create("trace.out")
-	if err != nil {
-		log.Fatalf("trace.out could not be created: %v", err)
-	}
-
-	// Start the trace
-	if err := trace.Start(traceFile); err != nil {
-		_ = traceFile.Close()
-		log.Fatalf("trace.start could not start: %v", err)
-	}
-
-	// Trace cleanup on exit. Alternatively,
-	defer func() {
-		trace.Stop()
-		_ = traceFile.Close()
-	}()
-
 	logService, err := backend.NewLogService(version)
 	if err != nil {
 		log.Fatal(err)
