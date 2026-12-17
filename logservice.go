@@ -39,9 +39,9 @@ func (log *LogService) ServiceShutdown() {
 }
 
 func (log *LogService) Info(msg string, args ...any) {
-	log.logger.Info(msg, args)
+	log.logger.Info(msg, args...)
 }
 
 func (log *LogService) Error(msg string, args ...any) {
-	log.logger.Error(msg, args)
+	log.logger.Error(msg, args...)
 }
