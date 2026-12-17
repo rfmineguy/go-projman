@@ -2,6 +2,7 @@ package backend
 
 import (
 	"path"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -16,9 +17,9 @@ func TestListSubdirectories_1(t *testing.T) {
 		t.Errorf("Failed to list subdirectories")
 	}
 	if !slices.Equal(dirs, []Directory{
-		{Name: "dir1", Path: path.Join("testdata", "dir1")},
-		{Name: "dir2", Path: path.Join("testdata", "dir2")},
-		{Name: "dir3", Path: path.Join("testdata", "dir3")}}) {
+		{Name: "dir1", Path: filepath.Join("testdata", "dir1")},
+		{Name: "dir2", Path: filepath.Join("testdata", "dir2")},
+		{Name: "dir3", Path: filepath.Join("testdata", "dir3")}}) {
 		t.Errorf("dirs not correct")
 	}
 	for _, d := range dirs {
