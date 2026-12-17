@@ -22,7 +22,8 @@ func NewDatabaseService(version string) *DatabaseService {
 }
 
 func (u *DatabaseService) ServiceShutdown() error {
-	return u.sql_db.Close()
+	return nil
+	// return u.sql_db.Close()
 }
 
 func (db *DatabaseService) InitDB() error {
@@ -50,6 +51,27 @@ func (db *DatabaseService) InitDB() error {
 	return nil
 }
 
+func (db *DatabaseService) GetAllProjects() ([]Project, error) {
+	rows, err := db.sql_db.QueryContext(
+		context.Background(),
+		`SELECT directory, name, tags FROM projects;`,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var projects []Project
+	for rows.Next() {
+		var p Project
+		if err := rows.Scan(&p.Dir.Path, &p.Dir.Name, &p.Tags); err != nil {
+			return nil, err
+		}
+		projects = append(projects, p)
+	}
+	return projects, nil
+}
+
 func (db *DatabaseService) GetProject_ByPath(path string) ([]Project, error) {
 	rows, err := db.sql_db.QueryContext(
 		context.Background(),
@@ -74,4 +96,20 @@ func (db *DatabaseService) GetProject_ByPath(path string) ([]Project, error) {
 		return nil, fmt.Errorf("No project with path %v", path)
 	}
 	return projects, nil
+}
+
+func (db *DatabaseService) RegisterProject(project Project) (*Project, error) {
+	_, err := db.GetProject_ByPath(project.Dir.Path)
+	if err == nil {
+		return nil, fmt.Errorf("Cannot create project with path that exists")
+	}
+	_, err = db.sql_db.ExecContext(
+		context.Background(),
+		`INSERT INTO projects (directory, name, tags)
+		VALUES (?,?,?)`, project.Dir.Path, project.Dir.Name, project.Tags,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("Failed to create project row: %v", err)
+	}
+	return &project, nil
 }
