@@ -76,5 +76,5 @@ def report(results):
 
     print("\n" + "─" * 60)
     print(f"Results: {passed} passed, {failed} failed")
-    print(f"Files:   {sum(any(c['message'].startswith('FAIL:') for c in checks) for checks in grouped.values())} failed, "
-          f"{sum(all(not c['message'].startswith('FAIL:') for c in checks) for checks in grouped.values())} passed")
+    print(f"Files:   {sum(all(not c['message'].startswith('FAIL:') for c in checks) for checks in grouped.values())} passed, "
+                    f"{sum(any(c['message'].startswith('FAIL:') for c in checks) for checks in grouped.values())} failed")
