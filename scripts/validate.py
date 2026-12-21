@@ -60,15 +60,17 @@ def main():
     }
     if len(versions) == 1:
         print(f"✓ Version Check: All versions match... {list(versions)[0]}")
-        sys.exit(0)
+        ret = 0
     else:
         print(f"𐄂 Version Check: Not all versions match")
-        versions = [list(x.values())[1] for x in results]
-        paths = [list(x.values())[0] for x in results]
-        commonpath = os.path.commonpath(paths)
-        for path, version in zip(paths, versions):
-            print(f"{os.path.relpath(path, root):<40} - {version}")
-        sys.exit(1)
+        ret = 1
+
+    versions = [list(x.values())[1] for x in results]
+    paths = [list(x.values())[0] for x in results]
+    commonpath = os.path.commonpath(paths)
+    for path, version in zip(paths, versions):
+        print(f"{os.path.relpath(path, root):<40} - {version}")
+    sys.exit(ret)
 
 if __name__ == "__main__":
     main()
