@@ -78,9 +78,8 @@ jobs:
       - name: Packaging
         run: wails3 package
 
-      - name: Version check macOS app
-        if: runner.os == 'macOS'
-        run: python3 scripts/version_check.py ${TAG} bin/projman.app
+      - name: Version check app
+        run: python3 scripts/version_check.py -v ${TAG}
 
       - name: Archive macOS app bundle
         if: runner.os == 'macOS'
