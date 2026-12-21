@@ -9,15 +9,16 @@ import linux
 import common
 
 def main():
-    if len(sys.argv) != 3:
-        common.fail("Usage: version-check.py <version/tag> <app-bundle>")
+    if len(sys.argv) != 2:
+        common.fail("Usage: version-check.py <version/tag>")
 
     expected = sys.argv[1].removeprefix("v")
-    app = Path(sys.argv[2])
+    #app = Path(sys.argv[2])
     root = common.find_root()
     system = platform.system()
 
     if system.lower() == 'darwin':
+        app = Path("bin/projman.app")
         darwin.verify(root, app, expected)
     if system.lower() == 'windows':
         windows.verify()
