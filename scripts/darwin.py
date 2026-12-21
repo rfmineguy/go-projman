@@ -43,7 +43,7 @@ def collect(root, app):
     plist_path = app / "Contents" / "Info.plist"
     plist(plist_path, lambda plist: (
         values.append({"path": plist_path, "CFBundleShortVersionString": plist.get("CFBundleShortVersionString")}),
-        values.append({"path": plist_path, "CFBundleShortVersionString": plist.get("CFBundleShortVersionString")}),
+        values.append({"path": plist_path, "CFBundleVersion":            plist.get("CFBundleVersion")}),
         executable := app / "Contents/MacOS" / plist["CFBundleExecutable"],
         result := subprocess.run(
             [str(executable), "--version"],
