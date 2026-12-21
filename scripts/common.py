@@ -16,6 +16,7 @@ def fail(path, message):
 def check(path, name, actual, expected):
     if str(actual) != str(expected):
         fail(path, f"{name}: expected {expected!r}, got {actual!r}")
+        return
 
     results.append({
         "type": "success",
