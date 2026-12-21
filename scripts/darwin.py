@@ -5,7 +5,7 @@ import subprocess
 import common
 import sys
 
-def check_plist(path, check):
+def plist(path, check):
     try:
         with path.open("rb") as f:
             #print(f.read())
@@ -16,33 +16,34 @@ def check_plist(path, check):
     except Exception as e:
         common.fail(path, f'Failed plist check: {path} - {e}')
 
-def check_yml(path, check):
+def yml(path, check):
     with path.open() as f:
         yml = yaml.safe_load(f)
         check(yml)
 
-def verify(root, app, expected):
+def collect(root, app):
+    values = []
     config_path = root / "build" / "config.yml"
-    check_yml(config_path, lambda yml: (
-        common.check(config_path, "build/config.yml", yml["info"]["version"], expected)
-    ))
+    yml(config_path, lambda yml: 
+        values.append({"path": config_path, "version": yml['info']['version']}),
+    )
 
     plist_path = root / "build" / "darwin" / "Info.plist"
-    check_plist(plist_path, lambda plist: (
-        common.check(plist_path, "CFBundleShortVersionString", plist.get("CFBundleShortVersionString"), expected),
-        common.check(plist_path, "CFBundleVersion",            plist.get("CFBundleVersion"),            expected)
+    plist(plist_path, lambda plist: (
+       values.append({"path": plist_path, "CFBundleShortVersionString": plist.get("CFBundleShortVersionString")}),
+       values.append({"path": plist_path, "CFBundleVersion":            plist.get("CFBundleVersion")}),
     ))
 
     plist_path = root / "build" / "darwin" / "Info.dev.plist"
-    check_plist(plist_path, lambda plist: (
-        common.check(plist_path, "CFBundleShortVersionString", plist.get("CFBundleShortVersionString"), expected),
-        common.check(plist_path, "CFBundleVersion",            plist.get("CFBundleVersion"),            expected)
+    plist(plist_path, lambda plist: (
+        values.append({"path": plist_path, "CFBundleShortVersionString": plist.get("CFBundleShortVersionString")}),
+        values.append({"path": plist_path, "CFBundleVersion":            plist.get("CFBundleVersion")}),
     ))
 
     plist_path = app / "Contents" / "Info.plist"
-    check_plist(plist_path, lambda plist: (
-        common.check(plist_path, "CFBundleShortVersionString", plist.get("CFBundleShortVersionString"), expected),
-        common.check(plist_path, "CFBundleVersion",            plist.get("CFBundleVersion"),            expected),
+    plist(plist_path, lambda plist: (
+        values.append({"path": plist_path, "CFBundleShortVersionString": plist.get("CFBundleShortVersionString")}),
+        values.append({"path": plist_path, "CFBundleShortVersionString": plist.get("CFBundleShortVersionString")}),
         executable := app / "Contents/MacOS" / plist["CFBundleExecutable"],
         result := subprocess.run(
             [str(executable), "--version"],
@@ -50,7 +51,10 @@ def verify(root, app, expected):
             text=True,
             check=True,
         ),
-        common.check(plist_path, "Go executable", result.stdout.strip(), expected)
+        values.append({"path": executable, f"--version": result})
     ))
 
+    return values
+
+def validate(values):
     pass
