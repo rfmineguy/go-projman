@@ -11,6 +11,7 @@ env:
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -76,6 +77,10 @@ jobs:
 
       - name: Packaging
         run: wails3 package
+
+      - name: Version check macOS app
+        if: runner.os == 'macOS'
+        run: python3 scripts/version_check.py ${TAG} bin/projman.app
 
       - name: Archive macOS app bundle
         if: runner.os == 'macOS'
