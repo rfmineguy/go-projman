@@ -8,6 +8,8 @@ import (
 	"log"
 	"time"
 
+	"flag"
+
 	"github.com/rfmineguy/go-projman/backend"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/updater"
@@ -18,13 +20,20 @@ import (
 //
 //go:embed all:frontend/dist
 var assets embed.FS
-var version = "0.2.0"
+var version = "0.2.3"
 
 func init() {
 	application.RegisterEvent[string]("time")
 }
 
 func main() {
+	versionFlag := flag.Bool("version", false, "Get version of projman")
+	flag.Parse()
+
+	if *versionFlag {
+		fmt.Println(version)
+		return
+	}
 	logService, err := backend.NewLogService(version)
 	if err != nil {
 		log.Fatal(err)
