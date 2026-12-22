@@ -87,10 +87,20 @@ jobs:
         run: |
           python -m venv .venv
 
-      - name: Install Python dependencies
+      - name: Upgrade pip
         run: |
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -r scripts/requirements.txt
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            .venv/Scripts/python.exe -m pip install --upgrade pip
+          else
+            .venv/bin/python -m pip install --upgrade pip
+          fi
+      - name: Install libraries
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            .venv/Scripts/python.exe -m pip install -r scripts/requirements.txt
+          else
+            .venv/bin/python -m pip install -r scripts/requirements.txt
+          fi
 
       - name: Version check app
         run: |
