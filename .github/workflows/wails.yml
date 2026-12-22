@@ -107,8 +107,16 @@ jobs:
 
       - name: Version check app
         run: |
-          tree -L 2
-          .venv/bin/python scripts/version_check.py -v
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            .venv/Scripts/python scripts/validate.py -v -p windows
+          elif [ "$RUNNER_OS" = "Linux" ]; then
+            .venv/bin/python scripts/validate.py -v -p linux
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            .venv/bin/python scripts/validate.py -v -p macos
+          else
+            echo "Unsupported runner: $RUNNER_OS"
+            exit 1
+          fi
 
       - name: Archive macOS app bundle
         if: runner.os == 'macOS'
