@@ -112,7 +112,7 @@ jobs:
           elif [ "$RUNNER_OS" = "Linux" ]; then
             .venv/bin/python scripts/validate.py -v -p linux
           elif [ "$RUNNER_OS" = "macOS" ]; then
-            .venv/bin/python scripts/validate.py -v -p macos
+            .venv/bin/python scripts/validate.py -e bin/projman.app/Contents/MacOS/projman -v -p macos
           else
             echo "Unsupported runner: $RUNNER_OS"
             exit 1
