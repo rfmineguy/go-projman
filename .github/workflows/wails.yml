@@ -107,6 +107,7 @@ jobs:
 
       - name: Version check app
         run: |
+          tree -L 2
           .venv/bin/python scripts/version_check.py -v
 
       - name: Archive macOS app bundle
