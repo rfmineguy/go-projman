@@ -94,6 +94,8 @@ jobs:
           else
             .venv/bin/python -m pip install --upgrade pip
           fi
+        shell: bash
+
       - name: Install libraries
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
@@ -101,6 +103,7 @@ jobs:
           else
             .venv/bin/python -m pip install -r scripts/requirements.txt
           fi
+        shell: bash
 
       - name: Version check app
         run: |
