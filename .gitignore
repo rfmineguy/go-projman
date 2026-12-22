@@ -16,3 +16,6 @@ frontend/bindings/
 # Playwright
 frontend/test-results/
 frontend/playwright-report/
+
+# Python
+scripts/__pycache__/

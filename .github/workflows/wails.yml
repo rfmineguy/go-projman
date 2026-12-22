@@ -11,6 +11,7 @@ env:
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -76,6 +77,48 @@ jobs:
 
       - name: Packaging
         run: wails3 package
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+
+      - name: Create Virtual Environment
+        run: |
+          python -m venv .venv
+
+      - name: Upgrade pip
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            .venv/Scripts/python.exe -m pip install --upgrade pip
+          else
+            .venv/bin/python -m pip install --upgrade pip
+          fi
+        shell: bash
+
+      - name: Install libraries
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            .venv/Scripts/python.exe -m pip install -r scripts/requirements.txt
+          else
+            .venv/bin/python -m pip install -r scripts/requirements.txt
+          fi
+        shell: bash
+
+      - name: Version check app
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            .venv/Scripts/python scripts/validate.py -e bin/projman.exe -v -p windows
+          elif [ "$RUNNER_OS" = "Linux" ]; then
+            .venv/bin/python scripts/validate.py -e bin/projman -v -p linux
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            .venv/bin/python scripts/validate.py -e bin/projman.app/Contents/MacOS/projman -v -p macos
+          else
+            echo "Unsupported runner: $RUNNER_OS"
+            exit 1
+          fi
+        shell:
+          bash
 
       - name: Archive macOS app bundle
         if: runner.os == 'macOS'
