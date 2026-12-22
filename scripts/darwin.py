@@ -1,25 +1,7 @@
 from pathlib import Path
-import yaml
-import plistlib
 import subprocess
-import common
+from common import yml, plist
 import sys
-
-def plist(path, check):
-    try:
-        with path.open("rb") as f:
-            #print(f.read())
-            plist = plistlib.load(f)
-            return check(plist)
-    except plistlib.InvalidFileException as e:
-        common.fail(path, f'Failed plist check: {path} - Could not parse file')
-    except Exception as e:
-        common.fail(path, f'Failed plist check: {path} - {e}')
-
-def yml(path, check):
-    with path.open() as f:
-        yml = yaml.safe_load(f)
-        check(yml)
 
 def collect(root, app):
     values = []

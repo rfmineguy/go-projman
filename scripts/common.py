@@ -1,7 +1,11 @@
 import sys
 import os
+import yaml
+import xml.etree.ElementTree as ET
+import plistlib
 from pathlib import Path
 import subprocess
+import json as jsonlib
 
 results   = []
 
@@ -78,3 +82,49 @@ def report(results):
     print(f"Results: {passed} passed, {failed} failed")
     print(f"Files:   {sum(all(not c['message'].startswith('FAIL:') for c in checks) for checks in grouped.values())} passed, "
                     f"{sum(any(c['message'].startswith('FAIL:') for c in checks) for checks in grouped.values())} failed")
+
+
+def plist(path, check):
+    try:
+        with path.open("rb") as f:
+            plist = plistlib.load(f)
+            return check(plist)
+    except plistlib.InvalidFileException as e:
+        fail(path, f'Failed plist check: {path} - Could not parse file')
+    except Exception as e:
+        fail(path, f'Failed plist check: {path} - {e}')
+
+def yml(path, check):
+    with path.open() as f:
+        yml = yaml.safe_load(f)
+        check(yml)
+
+def xml(path, check):
+    try:
+        tree = ET.parse(path)
+        root = tree.getroot()
+        return check(root)
+    except ET.ParseError as e:
+        fail(path, f'Failed xml check: {path} - Could not parse file')
+    except Exception as e:
+        fail(path, f'Failed xml check: {path} - {e}')
+
+def json(path, check):
+    try:
+        with open(path) as f:
+            d = jsonlib.load(f)
+            f.close()
+            check(d)
+    except jsonlib.JSONDecodeError as e:
+        fail(path, f'Failed json check: {path} - Could not parse file')
+    except Exception as e:
+        fail(path, f'Failed json check: {path} - {e}')
+
+
+def normalize_version(version: str) -> str:
+    parts = version.split(".")
+
+    if len(parts) < 3 or not all(p.isdigit() for p in parts[:3]):
+        raise ValueError(f"Invalid version: {version}")
+
+    return ".".join(parts[:3])

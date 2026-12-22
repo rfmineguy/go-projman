@@ -17,6 +17,10 @@ default_platform = {
     'linux': 'linux',
 }.get(platform.system().lower(), 'windows')
 
+default_executable = {
+    'darwin': ''
+}
+
 def main():
     system = platform.system()
     parser = argparse.ArgumentParser(
@@ -28,7 +32,7 @@ def main():
     ), default=default_platform)
     parser.add_argument('-e', '--executable', nargs='?', help=(
         'customize path to executable\n',
-    ))
+    ), required=True)
     parser.add_argument('-v', '--version-check', action='store_true', help=(
         'perform version check\n'
         '  Without --tag this only verifies that all version numbers agree\n'
@@ -53,7 +57,7 @@ def main():
 
     version = results[0]
     versions = {
-        value
+        common.normalize_version(value)
         for result in results
         for key, value in result.items()
         if key != 'path'
@@ -63,13 +67,12 @@ def main():
         ret = 0
     else:
         print(f"𐄂 Version Check: Not all versions match")
+        versions = [{ "field": list(x.keys())[1], "version": '.'.join(list(x.values())[1].split('.')[0:3])} for x in results]
         ret = 1
-
-    versions = [list(x.values())[1] for x in results]
-    paths = [list(x.values())[0] for x in results]
-    commonpath = os.path.commonpath(paths)
-    for path, version in zip(paths, versions):
-        print(f"{os.path.relpath(path, root):<40} - {version}")
+        paths = [list(x.values())[0] for x in results]
+        commonpath = os.path.commonpath(paths)
+        for path, version in zip(paths, versions):
+            print(f"{os.path.relpath(path, root):<40} - {version['version']} [{version['field']}]")
     sys.exit(ret)
 
 if __name__ == "__main__":
