@@ -108,9 +108,9 @@ jobs:
       - name: Version check app
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
-            .venv/Scripts/python scripts/validate.py -v -p windows
+            .venv/Scripts/python scripts/validate.py -e bin/projman.exe -v -p windows
           elif [ "$RUNNER_OS" = "Linux" ]; then
-            .venv/bin/python scripts/validate.py -v -p linux
+            .venv/bin/python scripts/validate.py -e bin/projman -v -p linux
           elif [ "$RUNNER_OS" = "macOS" ]; then
             .venv/bin/python scripts/validate.py -e bin/projman.app/Contents/MacOS/projman -v -p macos
           else
