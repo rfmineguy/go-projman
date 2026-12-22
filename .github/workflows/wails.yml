@@ -117,6 +117,8 @@ jobs:
             echo "Unsupported runner: $RUNNER_OS"
             exit 1
           fi
+        shell:
+          bash
 
       - name: Archive macOS app bundle
         if: runner.os == 'macOS'
